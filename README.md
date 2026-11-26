@@ -1,45 +1,27 @@
-<p align="center">
+<p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.png" />
     <source media="(prefers-color-scheme: light)" srcset="docs/banner-light.png" />
-    <img alt="china-calendar-curated — 精选中国节日日历订阅源" src="docs/banner-dark.png" width="100%" />
+    <img alt="china-calendar-curated" src="docs/banner-dark.png" width="100%" />
   </picture>
 </p>
 
-<p align="center">
-  <a href="https://github.com/MRXOAD/china-calendar-curated/actions/workflows/build.yml"><img src="https://github.com/MRXOAD/china-calendar-curated/actions/workflows/build.yml/badge.svg" alt="Build and publish calendars" /></a>
-  <a href="https://github.com/MRXOAD/china-calendar-curated/actions/workflows/keepalive.yml"><img src="https://github.com/MRXOAD/china-calendar-curated/actions/workflows/keepalive.yml/badge.svg" alt="Keepalive" /></a>
-  <img src="https://img.shields.io/badge/Range-2000%E2%80%932100-F59E0B?style=flat-square" alt="Range 2000-2100" />
-  <img src="https://img.shields.io/badge/Python-3.12+-38BDF8?style=flat-square&logo=python&logoColor=white" alt="Python 3.12+" />
-</p>
+[![Build and publish calendars](https://github.com/MRXOAD/china-calendar-curated/actions/workflows/build.yml/badge.svg)](https://github.com/MRXOAD/china-calendar-curated/actions/workflows/build.yml)
 
-<p align="center">
-  面向 Apple Calendar（iPhone / iPad / Mac）长期订阅的精选中国节日、农历传统节日与二十四节气补充日历。
-</p>
-
-<p align="center">
-  <a href="#订阅">快速订阅</a> ·
-  <a href="#内容边界">内容边界</a> ·
-  <a href="#本地生成">本地生成</a> ·
-  <a href="#发布到-github-pages">自建部署</a>
-</p>
-
----
-
-推荐使用 `all.ics`，显示名称为“中华节日补充日历”：只保留 Apple“中国大陆节假日”尚未覆盖的精选节日与纪念日，不写入放假、调休或补班安排。
+这是一个给 Apple Calendar（iPhone、iPad、Mac）长期订阅的补充日历。推荐使用 `all.ics`，显示名称为“中华节日补充日历”：只保留 Apple“中国大陆节假日”尚未覆盖的精选节日与纪念日，不写入放假、调休或补班安排。
 
 Apple 自带日历实际还包含二十四节气、元宵、七夕、重阳；历史版本也收录过妇女节、青年节、儿童节。`all.ics` 按已记录和当次官方源确认的节日类别在全部年份中排除，识别“七夕／七夕节”和“（休）／（班）”等名称差异，不因 Apple 当前年份窗口较短而重新补入。
 
 ## 订阅
 
-| 订阅源 | 定位 | 订阅地址（复制即用） |
+| 订阅源 | 说明 | 订阅地址 |
 | --- | --- | --- |
-| **`all.ics`** | **推荐长期订阅** · 与 Apple 官方源自动去重后的补充版 | `https://mrxoad.github.io/china-calendar-curated/all.ics` |
-| `festival.ics` | 独立版 · 34 类精选节日与纪念日（不含二十四节气） | `https://mrxoad.github.io/china-calendar-curated/festival.ics` |
-| `lunar.ics` | 独立版 · 11 类传统农历节日 + 完整二十四节气 | `https://mrxoad.github.io/china-calendar-curated/lunar.ics` |
-| `lunar-terms.ics` | 独立版 · 仅包含二十四节气 | `https://mrxoad.github.io/china-calendar-curated/lunar-terms.ics` |
+| **`all.ics`** | 推荐长期订阅，与 Apple 官方源去重后的补充版 | `https://mrxoad.github.io/china-calendar-curated/all.ics` |
+| `festival.ics` | 独立版，34 类精选节日与纪念日（不含二十四节气） | `https://mrxoad.github.io/china-calendar-curated/festival.ics` |
+| `lunar.ics` | 独立版，11 类传统农历节日与完整二十四节气 | `https://mrxoad.github.io/china-calendar-curated/lunar.ics` |
+| `lunar-terms.ics` | 独立版，仅包含二十四节气 | `https://mrxoad.github.io/china-calendar-curated/lunar-terms.ics` |
 
-> 如自行 Fork 部署 GitHub Pages，将上述链接中的 `mrxoad.github.io/china-calendar-curated` 替换为你的 `<用户名>.github.io/<仓库名>` 即可。
+如自行 Fork 部署 GitHub Pages，将上述地址中的 `mrxoad.github.io/china-calendar-curated` 替换为你的 `<用户名>.github.io/<仓库名>` 即可。
 
 在 Apple Calendar 中选择“添加日历” → “添加订阅日历”，粘贴任一 URL。事件均为全天、透明事件，不含提醒。
 
