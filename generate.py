@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import calendar as month_calendar
+import json
 import re
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
@@ -19,6 +20,7 @@ from apple_reference import load_covered_names, occasion_name
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 DIST_DIR = ROOT / "dist"
+SITE_TEMPLATE = ROOT / "site" / "index.html"
 TERM_NAMES = (
     "立春", "雨水", "惊蛰", "春分", "清明", "谷雨", "立夏", "小满", "芒种", "夏至", "小暑", "大暑",
     "立秋", "处暑", "白露", "秋分", "寒露", "霜降", "立冬", "小雪", "大雪", "冬至", "小寒", "大寒",
@@ -195,6 +197,23 @@ def render_calendar(events: Iterable[Event], name: str, config: dict[str, Any], 
     return "\r\n".join(part for line in lines for part in fold_ical_line(line)) + "\r\n"
 
 
+def render_site(feeds: dict[str, list[Event]], names: dict[str, str], start: int, end: int) -> str:
+    data = {
+        "startYear": start,
+        "endYear": end,
+        "feeds": {
+            filename: {
+                "name": names[filename],
+                "events": [[event.day.isoformat(), event.name, event.description] for event in events],
+            }
+            for filename, events in feeds.items()
+        },
+    }
+    # A script element's raw text ends at </script> even for application/json.
+    encoded = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
+    return SITE_TEMPLATE.read_text(encoding="utf-8").replace("__CALENDAR_DATA__", encoded, 1)
+
+
 def build(start: int | None = None, end: int | None = None, output: Path = DIST_DIR) -> dict[str, list[Event]]:
     config = read_yaml(DATA_DIR / "calendar.yaml")
     start = int(start or config["start_year"])
@@ -220,6 +239,7 @@ def build(start: int | None = None, end: int | None = None, output: Path = DIST_
     names = {"festival.ics": "精选节日与纪念日", "lunar.ics": "农历传统节日与二十四节气", "lunar-terms.ics": "二十四节气", "all.ics": "中华节日补充日历"}
     for filename, events in feeds.items():
         (output / filename).write_text(render_calendar(events, names[filename], config, stamp), encoding="utf-8", newline="")
+    (output / "index.html").write_text(render_site(feeds, names, start, end), encoding="utf-8")
     return feeds
 
 
@@ -230,7 +250,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=DIST_DIR)
     args = parser.parse_args()
     feeds = build(args.start_year, args.end_year, args.output)
-    print("Generated " + ", ".join(f"{name} ({len(events)} events)" for name, events in feeds.items()))
+    print("Generated " + ", ".join(f"{name} ({len(events)} events)" for name, events in feeds.items()) + ", index.html")
 
 
 if __name__ == "__main__":

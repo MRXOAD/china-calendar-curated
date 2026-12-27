@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f3e8">
+<meta name="description" content="查阅精选中华节日、纪念日和二十四节气。为 Apple 中国大陆节假日补充订阅，也可独立使用。">
+<title>中华节日历 · 订阅与查询</title>
+<style>
+:root{color-scheme:light;--paper:#f7f3e8;--white:#fffcf4;--green:#193c30;--ink:#263c31;--muted:#535f54;--red:#963c2c;--gold:#e5d9bb;--line:#ded5be;--serif:"Songti SC","Noto Serif SC","STSong",serif;--sans:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 var(--sans)}
+a{color:inherit}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+[hidden]{display:none!important}
+.shell{width:min(1120px,calc(100% - 80px));margin-inline:auto}
+header .shell,footer .shell{display:flex;justify-content:space-between;align-items:center;gap:20px}
+header .shell{min-height:74px;border-bottom:1px solid var(--line)}
+.brand{font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:.09em}
+.mark{display:inline-block;width:12px;height:12px;background:var(--red);margin-right:10px;vertical-align:1px}
+.repo{font-size:14px;text-underline-offset:4px;white-space:nowrap}
+main{padding:32px 0 48px}
+.hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:1.5fr .75fr;align-items:center;gap:34px;padding:42px clamp(24px,5vw,64px);background:var(--green);border-radius:16px;color:var(--white);min-height:322px}
+.hero::before{content:"";z-index:-1;position:absolute;width:340px;aspect-ratio:1;border:1px solid #476558;box-shadow:0 0 0 25px #284c3d,0 0 0 26px #476558,0 0 0 51px #284c3d,0 0 0 52px #476558;border-radius:50%;right:-80px;top:-106px}
+.eyebrow{margin:0;color:var(--red);font-size:13px;font-weight:750;letter-spacing:.12em}
+.hero .eyebrow{color:#e8ce94}
+h1,h2,h3,p{margin-top:0}
+h1,h2{font-family:var(--serif);line-height:1.2}
+h1{margin:12px 0 18px;font-size:clamp(46px,6vw,78px);letter-spacing:.04em}
+.hero-copy{max-width:27em;margin-bottom:14px;color:#f3eddb;font-size:17px}
+.range{margin:0;font-size:14px;color:#dfd7bb}
+.today-card{justify-self:center;width:min(100%,205px);min-height:187px;padding:16px 18px;background:var(--red);color:#fff5e4;border:1px solid #db9d86;border-radius:10px;text-align:center;box-shadow:7px 8px 0 #102b23}
+.today-label{display:block;font-size:12px;letter-spacing:.13em}
+.today-day{display:block;line-height:1.16;font-family:var(--serif);font-size:66px;font-variant-numeric:lining-nums tabular-nums}
+.today-month{display:block;font-size:14px}
+.today-card hr{border:0;border-top:1px solid #d09584;margin:10px 0}
+.hero-next{display:block;font-size:13px}
+.content{display:grid;grid-template-columns:1fr 1.2fr;gap:24px;margin-top:26px}
+.panel{min-width:0;background:var(--white);border:1px solid var(--line);border-radius:13px;padding:26px}
+.panel h2{font-size:30px;margin:6px 0 9px}
+.subtle{color:var(--muted);font-size:14px;margin-bottom:15px}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{font-weight:700;padding:0;margin-bottom:8px}
+.choices{display:flex;flex-wrap:wrap;gap:7px 16px;margin-bottom:12px}
+.choices label{display:flex;align-items:center;gap:5px;min-height:36px;cursor:pointer}
+.choices input{accent-color:var(--green);width:17px;height:17px}
+.recommendation{color:var(--muted);margin:0 0 13px;font-size:14px;min-height:2.9em}
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.source{display:grid;align-content:start;gap:3px;text-align:left;padding:11px 9px;background:var(--paper);border:1px solid var(--line);border-radius:7px;color:var(--ink);cursor:pointer;line-height:1.45}
+.source:hover{border-color:var(--green)}
+.source[aria-pressed="true"]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);background:#e8eee3}
+.source strong{font-size:14px}
+.source small{font:12px ui-monospace,monospace;color:var(--muted)}
+.source-description{font-size:14px;color:var(--muted);margin:0 0 12px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--green);border-radius:7px;padding:7px 12px;background:transparent;color:var(--green);text-decoration:none;font-weight:650;cursor:pointer}
+.action:hover{background:#ebefdf}
+.action.primary{background:var(--green);color:var(--white)}
+.action.primary:hover{background:#2b5141}
+.url-label{display:block;margin-top:13px;margin-bottom:3px;color:var(--muted);font-size:13px}
+.url,.search{width:100%;min-height:43px;border:1px solid #a8ac97;border-radius:6px;background:var(--white);color:var(--ink);padding:8px 10px}
+.url{font-family:ui-monospace,monospace;font-size:13px}
+.status{min-height:1.4em;color:var(--green);font-size:13px;margin:6px 0 0}
+.preview-label{display:block;font-weight:650;margin-bottom:5px}
+.results-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:8px;margin:16px 0 0;font-size:14px}
+.results-heading span{color:var(--muted);font-weight:400}
+.events{list-style:none;margin:0;padding:0}
+.event{display:grid;grid-template-columns:65px minmax(0,1fr) auto;gap:12px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.event:first-child{margin-top:7px}
+.event time{display:grid;justify-items:center;background:#f3e7da;border-radius:5px;padding:3px 2px;color:#823728;line-height:1.2}
+.event time b{font-size:18px;font-variant-numeric:tabular-nums}
+.event time small{font-size:11px}
+.event-name{display:block;line-height:1.4;font-size:15px;overflow-wrap:anywhere}
+.event-description{display:block;color:var(--muted);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.countdown{font-size:12px;color:#823728;white-space:nowrap}
+.more{margin-top:12px}
+.limit{margin:19px 0 0;font-size:14px;color:var(--muted)}
+footer .shell{align-items:baseline;border-top:1px solid var(--line);padding:17px 0 29px;color:var(--muted);font-size:13px}
+footer p{margin:0}
+@media(max-width:800px){.shell{width:calc(100% - 48px)}.content{grid-template-columns:1fr;gap:16px}.recommendation{min-height:0}.source{padding:11px 12px}}
+@media(max-width:520px){.shell{width:calc(100% - 32px)}header .shell{min-height:58px}.brand{font-size:17px}.repo{font-size:13px}main{padding:18px 0 30px}.hero{grid-template-columns:1fr;padding:25px 20px;gap:20px;min-height:0}.hero::before{right:-260px;top:-150px}.hero-copy{font-size:16px}h1{font-size:clamp(38px,10vw,54px);margin:9px 0 12px}.today-card{width:100%;min-height:0;text-align:left;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 12px;padding:10px 14px;box-shadow:none}.today-day{grid-row:1 / 4;font-size:47px}.today-card hr{display:none}.content{margin-top:17px}.panel{padding:17px}.panel h2{font-size:27px}.event{gap:8px;grid-template-columns:53px minmax(0,1fr) auto}.event-description{font-size:13px}.actions .action{flex:1 1 auto}.limit{margin-top:12px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="shell">
+    <span class="brand"><span class="mark" aria-hidden="true"></span>中华节日历</span>
+    <a class="repo" href="https://github.com/MRXOAD/china-calendar-curated">GitHub 仓库 ↗</a>
+  </div>
+</header>
+<main class="shell">
+  <section class="hero" aria-labelledby="page-title">
+    <div>
+      <p class="eyebrow">精选节日 · 纪念日 · 二十四节气</p>
+      <h1 id="page-title">中华节日历</h1>
+      <p class="hero-copy">下一个节日还有几天？查日期，订阅你想记住的日子。</p>
+      <p class="range" id="range">公历日期 · 北京时间</p>
+    </div>
+    <aside class="today-card" aria-label="北京时间的今日日期">
+      <span class="today-day" id="today-day" aria-hidden="true">–</span>
+      <span class="today-label" id="today-label">北京时间</span>
+      <time class="today-month" id="today-date"></time>
+      <hr>
+      <span class="hero-next" id="next-event"></span>
+    </aside>
+  </section>
+  <div class="content">
+    <section class="panel" aria-labelledby="subscribe">
+      <p class="eyebrow">01 / 订阅</p>
+      <h2 id="subscribe">选一份日历</h2>
+      <fieldset>
+        <legend>你已启用 Apple「中国大陆节假日」吗？</legend>
+        <div class="choices">
+          <label><input type="radio" name="apple" value="yes" checked> 已启用</label>
+          <label><input type="radio" name="apple" value="no"> 未启用</label>
+        </div>
+      </fieldset>
+      <p class="recommendation" id="recommendation">建议保留 Apple「中国大陆节假日」，再订阅下面的补充日历。</p>
+      <div class="sources" role="group" aria-label="选择要订阅和预览的日历">
+        <button type="button" class="source" data-feed="all.ics" aria-pressed="true"><strong>中华节日补充日历</strong><small>all.ics</small></button>
+        <button type="button" class="source" data-feed="festival.ics" aria-pressed="false"><strong>精选节日与纪念日</strong><small>festival.ics</small></button>
+        <button type="button" class="source" data-feed="lunar.ics" aria-pressed="false"><strong>农历节日与节气</strong><small>lunar.ics</small></button>
+        <button type="button" class="source" data-feed="lunar-terms.ics" aria-pressed="false"><strong>二十四节气</strong><small>lunar-terms.ics</small></button>
+      </div>
+      <p class="source-description" id="source-description">补充 Apple 自带日历尚未覆盖的精选节日与纪念日。</p>
+      <p id="local-preview" class="subtle" hidden>本地文件仅供预览，可查看和搜索日期。请打开<a href="https://mrxoad.github.io/china-calendar-curated/">正式订阅页</a>订阅或复制地址。</p>
+      <div id="subscription-actions" hidden>
+        <div class="actions">
+          <a class="action primary" id="webcal">在日历中订阅</a>
+          <button type="button" class="action" id="copy" disabled>复制 HTTPS 地址</button>
+        </div>
+        <label class="url-label" for="subscription-url">也可复制此地址，在日历应用中手动添加订阅</label>
+        <input readonly id="subscription-url" class="url" spellcheck="false" autocomplete="off" autocapitalize="off">
+        <p class="status" id="copy-status" role="status"></p>
+      </div>
+      <noscript><p class="subtle">启用 JavaScript 可切换和查询日历。请在<a href="https://mrxoad.github.io/china-calendar-curated/">正式订阅页</a>订阅或复制地址。</p></noscript>
+      <p class="limit">全天事件，无提醒。不含放假、调休或补班安排。</p>
+    </section>
+    <section class="panel" aria-labelledby="preview">
+      <p class="eyebrow">02 / 查询</p>
+      <h2 id="preview">节日预览</h2>
+      <p class="subtle" id="preview-source">中华节日补充日历 · 与所选订阅源同步</p>
+      <label class="preview-label" for="search">搜索节日或日期</label>
+      <input type="search" class="search" id="search" placeholder="如 母亲节、05/09 或 2027-5-9" autocomplete="off">
+      <h3 class="results-heading" id="results-heading">接下来的日期 <span></span></h3>
+      <p id="empty" class="subtle" role="status" hidden></p>
+      <ol class="events" id="events" aria-labelledby="results-heading"></ol>
+      <button type="button" class="action more" id="more" hidden>显示更多</button>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="shell">
+    <p>中华节日历 · 使用同一份数据生成网页和订阅日历</p>
+    <a class="repo" href="https://github.com/MRXOAD/china-calendar-curated">数据与说明 ↗</a>
+  </div>
+</footer>
+<script type="application/json" id="calendar-data">__CALENDAR_DATA__</script>
+<script>
+"use strict";
+const {feeds, startYear, endYear} = JSON.parse(document.getElementById("calendar-data").textContent);
+const get = id => document.getElementById(id);
+const days = new Intl.DateTimeFormat("en-CA", {timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit", weekday: "short"});
+const chinaDate = () => Object.fromEntries(days.formatToParts(new Date()).map(({type, value}) => [type, value]));
+const weekday = {Sun:"周日", Mon:"周一", Tue:"周二", Wed:"周三", Thu:"周四", Fri:"周五", Sat:"周六"};
+const descriptions = {
+  "all.ics": "补充 Apple 自带日历尚未覆盖的精选节日与纪念日。",
+  "festival.ics": "精选节日与纪念日，不含二十四节气。部分日期与 Apple 自带日历重复。",
+  "lunar.ics": "传统农历节日与二十四节气。与精选节日和 Apple 自带日历均有重叠。",
+  "lunar-terms.ics": "只收录二十四节气。可与精选节日与纪念日搭配使用。"
+};
+const countPerPage = 6;
+let selected = "all.ics";
+let limit = countPerPage;
+let lastDate;
+const search = get("search");
+const choices = document.querySelectorAll("button[data-feed]");
+const urlField = get("subscription-url");
+const canSubscribe = location.protocol === "https:" || location.protocol === "http:";
+get("subscription-actions").hidden = !canSubscribe;
+get("local-preview").hidden = canSubscribe;
+get("copy").disabled = !canSubscribe;
+const countDays = (today, date) => Math.round((Date.parse(date) - Date.parse(today)) / 86400000);
+function countdown(today, date) {
+  const n = countDays(today, date);
+  return n === 0 ? "今天" : n === 1 ? "明天" : n > 0 ? `还有 ${n} 天` : `已过 ${-n} 天`;
+}
+function element(tag, className, value) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (value !== undefined) node.textContent = value;
+  return node;
+}
+function matchesDate(date, query) {
+  const [year, month, day] = date.split("-").map(Number);
+  const fullDate = query.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/)
+    || query.match(/^(\d{4})年(\d{1,2})月(\d{1,2})日?$/);
+  if (fullDate) return year === Number(fullDate[1]) && month === Number(fullDate[2]) && day === Number(fullDate[3]);
+  const monthDay = query.match(/^(\d{1,2})\/(\d{1,2})$/)
+    || query.match(/^(\d{1,2})月(\d{1,2})日?$/);
+  if (monthDay) return month === Number(monthDay[1]) && day === Number(monthDay[2]);
+  const yearMonth = query.match(/^(\d{4})[-/](\d{1,2})$/)
+    || query.match(/^(\d{4})年(\d{1,2})月$/);
+  if (yearMonth) return year === Number(yearMonth[1]) && month === Number(yearMonth[2]);
+  return date.includes(query);
+}
+function render(reset = false) {
+  if (reset) limit = countPerPage;
+  const {year, month, day, weekday: week} = chinaDate();
+  const today = `${year}-${month}-${day}`;
+  lastDate = today;
+  get("today-day").textContent = day;
+  get("today-label").textContent = `北京时间 · ${weekday[week]}`;
+  get("today-date").dateTime = today;
+  get("today-date").textContent = `${year}年${Number(month)}月${Number(day)}日`;
+  const {name, events} = feeds[selected];
+  get("preview-source").textContent = `${name} · 与所选订阅源同步`;
+  const next = events.find(([date]) => date >= today);
+  get("next-event").textContent = next ? `${next[1]} · ${countdown(today, next[0])}` : "当前订阅源没有后续日期";
+  const query = search.value.trim().normalize("NFKC").toLowerCase();
+  const upcoming = events.filter(([date]) => date >= today);
+  const matchesQuery = ([date, title, description]) =>
+    matchesDate(date, query) || (!title.endsWith("节") && title + "节" === query)
+    || [title, description].some(value => value.normalize("NFKC").toLowerCase().includes(query));
+  const matches = query ? events.filter(matchesQuery) : upcoming;
+  const future = query ? matches.filter(([date]) => date >= today) : matches;
+  const past = query ? matches.filter(([date]) => date < today).reverse() : [];
+  const results = future.concat(past);
+  const heading = get("results-heading");
+  heading.replaceChildren(document.createTextNode(query ? "搜索结果" : "接下来的日期"), element("span", "", `${results.length} 条`));
+  const empty = get("empty");
+  empty.hidden = results.length > 0;
+  empty.textContent = query ? "四份日历均未找到匹配项。可换个关键词，或查看 Apple「中国大陆节假日」。" : "当前订阅源没有后续日期。仍可搜索已收录的往年日期。";
+  if (query && !results.length) {
+    const alternatives = Object.entries(feeds).filter(([file, feed]) =>
+      file !== selected && feed.events.some(matchesQuery));
+    if (alternatives.length) {
+      empty.textContent = "其他日历里有匹配项。切换后，预览和订阅地址会一起更新。";
+      for (const [file, feed] of alternatives) {
+        const button = element("button", "action more", "切换到「" + feed.name + "」");
+        button.type = "button";
+        button.addEventListener("click", () => {
+          selectFeed(file);
+          search.focus({preventScroll: true});
+        });
+        empty.append(button);
+      }
+    }
+  }
+  get("events").replaceChildren(...results.slice(0, limit).map(([date, name, detail]) => {
+    const [y, m, d] = date.split("-");
+    const item = element("li", "event");
+    const time = element("time");
+    time.dateTime = date;
+    time.append(element("b", "", `${m}/${d}`), element("small", "", y));
+    const description = element("div");
+    description.append(element("strong", "event-name", name), element("span", "event-description", detail));
+    item.append(time, description, element("span", "countdown", countdown(today, date)));
+    return item;
+  }));
+  get("more").hidden = results.length <= limit;
+}
+function selectFeed(filename) {
+  selected = filename;
+  choices.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.feed === selected)));
+  get("source-description").textContent = descriptions[selected];
+  if (canSubscribe) {
+    const https = new URL(selected, location.href);
+    https.protocol = "https:";
+    urlField.value = https.href;
+    get("webcal").href = https.href.replace(/^https:/, "webcal:");
+    get("copy-status").textContent = "";
+  }
+  render(true);
+}
+get("range").textContent = `公历 ${startYear}–${endYear} 年 · 北京时间`;
+choices.forEach(button => button.addEventListener("click", () => selectFeed(button.dataset.feed)));
+document.querySelectorAll('input[name="apple"]').forEach(input => input.addEventListener("change", () => {
+  const usesApple = input.value === "yes";
+  get("recommendation").textContent = usesApple
+    ? "建议保留 Apple「中国大陆节假日」，再订阅下面的补充日历。"
+    : "可订阅「精选节日与纪念日」和「二十四节气」两条。只想看传统农历日子，可单独选「农历节日与节气」。";
+  selectFeed(usesApple ? "all.ics" : "festival.ics");
+}));
+get("copy").addEventListener("click", async () => {
+  if (!canSubscribe) return;
+  const address = urlField.value;
+  const status = get("copy-status");
+  try {
+    await navigator.clipboard.writeText(address);
+    if (urlField.value === address) status.textContent = "已复制订阅地址。";
+  } catch {
+    if (urlField.value === address) {
+      urlField.focus();
+      urlField.select();
+      status.textContent = "未能自动复制，地址已选中，可手动复制。";
+    }
+  }
+});
+urlField.addEventListener("click", () => urlField.select());
+search.addEventListener("input", () => render(true));
+get("more").addEventListener("click", () => {
+  limit += countPerPage;
+  render();
+});
+setInterval(() => {
+  const {year, month, day} = chinaDate();
+  if (lastDate !== `${year}-${month}-${day}`) render();
+}, 30000);
+selectFeed(selected);
+</script>
+</body>
+</html>

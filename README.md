@@ -8,11 +8,15 @@
 
 [![Build and publish calendars](https://github.com/MRXOAD/china-calendar-curated/actions/workflows/build.yml/badge.svg)](https://github.com/MRXOAD/china-calendar-curated/actions/workflows/build.yml)
 
-这是一个给 Apple Calendar（iPhone、iPad、Mac）长期订阅的补充日历。推荐使用 `all.ics`，显示名称为“中华节日补充日历”：只保留 Apple“中国大陆节假日”尚未覆盖的精选节日与纪念日，不写入放假、调休或补班安排。
+**[在线查节日、看倒计时、选择订阅源 →](https://mrxoad.github.io/china-calendar-curated/)**
+
+想在 iPhone、iPad 或 Mac 上看到母亲节、父亲节，又不想重复收到已有的节日？如果已启用 Apple「中国大陆节假日」，推荐订阅 `all.ics`（中华节日补充日历）。它只保留 Apple 尚未覆盖的精选节日与纪念日，不含放假、调休或补班安排。
 
 Apple 自带日历实际还包含二十四节气、元宵、七夕、重阳；历史版本也收录过妇女节、青年节、儿童节。`all.ics` 按已记录和当次官方源确认的节日类别在全部年份中排除，识别“七夕／七夕节”和“（休）／（班）”等名称差异，不因 Apple 当前年份窗口较短而重新补入。
 
 ## 订阅
+
+在[订阅页](https://mrxoad.github.io/china-calendar-curated/)按节日名或公历日期查找。当前日历没有匹配项时，页面会列出收录它的其他日历。选好后可直接打开日历应用或复制订阅地址。
 
 | 订阅源 | 说明 | 订阅地址 |
 | --- | --- | --- |
@@ -58,10 +62,10 @@ python -m venv .venv
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-默认生成 2000–2100 年。可临时改范围而不修改配置：
+默认用 2000–2100 年的数据生成四份 ICS 和 `dist/index.html`。如需预览其他日期范围，可生成到独立目录，打开其中的 `index.html`。
 
 ```bash
-python generate.py --start-year 2020 --end-year 2050
+python generate.py --start-year 2020 --end-year 2050 --output /tmp/china-calendar-preview
 ```
 
 YAML 位于 `data/`；新增或关闭固定日期、按星期规则的日期、农历日期或纪念日均不需要改 Python。农历转换、闰月处理、除夕和节气由 [`lunar_python`](https://pypi.org/project/lunar_python/) 计算。它是 MIT 许可项目，当前锁定版本为 1.4.8；UID 按“节日 slug + 公历完整日期”稳定生成，避免腊八等可能在同一公历年一月和十二月各出现一次时发生冲突。项目测试对农历、节气、星期规则、UID 与 ICS 基本结构做回归检查。
@@ -72,7 +76,7 @@ YAML 位于 `data/`；新增或关闭固定日期、按星期规则的日期、�
 2. 打开仓库 **Settings → Pages**，将 Source 选为 **GitHub Actions**。
 3. 推送 `main`、手动运行 workflow，或每月自动任务都会运行测试、生成 `dist/` 并发布 Pages。
 
-订阅 URL 只有在 GitHub Pages 首次部署完成后才会生效。工作流仅发布 `dist/` 下的 ICS 文件。
+订阅 URL 只有在 GitHub Pages 首次部署完成后才会生效。工作流发布 `dist/` 下的订阅页与四份 ICS。
 
 ## 防止定时任务因不活跃而停用
 

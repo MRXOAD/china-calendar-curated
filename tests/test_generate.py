@@ -1,14 +1,75 @@
 from __future__ import annotations
 
+import json
 import re
 import sys
 import tempfile
 import unittest
 from datetime import date
+from html.parser import HTMLParser
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import generate  # noqa: E402
+from icalendar import Calendar  # noqa: E402
+
+
+class CalendarDataParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.scripts: list[str | None] = []
+        self.parts: list[str] = []
+        self.in_calendar_data = False
+
+    def handle_starttag(self, tag, attrs) -> None:
+        if tag == "script":
+            script_id = dict(attrs).get("id")
+            self.scripts.append(script_id)
+            self.in_calendar_data = script_id == "calendar-data"
+
+    def handle_endtag(self, tag) -> None:
+        if tag == "script":
+            self.in_calendar_data = False
+
+    def handle_data(self, data) -> None:
+        if self.in_calendar_data:
+            self.parts.append(data)
+
+    def calendar_data(self):
+        return json.loads("".join(self.parts))
+
+
+class SubscriptionPageTests(unittest.TestCase):
+    def test_page_previews_the_generated_icalendars(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            generate.build(2024, 2024, output)
+            self.assertEqual({p.name for p in output.iterdir()}, {
+                "all.ics", "festival.ics", "lunar.ics", "lunar-terms.ics", "index.html",
+            })
+            parser = CalendarDataParser()
+            parser.feed((output / "index.html").read_text(encoding="utf-8"))
+            data = parser.calendar_data()
+            self.assertEqual((data["startYear"], data["endYear"]), (2024, 2024))
+            self.assertEqual(set(data["feeds"]), {"all.ics", "festival.ics", "lunar.ics", "lunar-terms.ics"})
+            for filename, feed in data["feeds"].items():
+                with self.subTest(filename=filename):
+                    calendar = Calendar.from_ical((output / filename).read_bytes())
+                    self.assertEqual(feed["name"], calendar["X-WR-CALNAME"])
+                    self.assertEqual(feed["events"], [
+                        [event.decoded("DTSTART").isoformat(), str(event["SUMMARY"]), str(event["DESCRIPTION"])]
+                        for event in calendar.walk("VEVENT")
+                    ])
+
+    def test_calendar_data_cannot_end_its_script_element(self) -> None:
+        value = '''</ScRiPt><script id="injected">alert(1)</script><!-- & ' 节日'''
+        event = generate.Event(date(2024, 1, 1), value, "test", "test", value)
+        parser = CalendarDataParser()
+        parser.feed(generate.render_site({"all.ics": [event]}, {"all.ics": value}, 2024, 2024))
+        self.assertEqual(parser.scripts, ["calendar-data", None])
+        self.assertEqual(parser.calendar_data()["feeds"]["all.ics"], {
+            "name": value, "events": [["2024-01-01", value, value]],
+        })
 
 
 class CalendarGenerationTests(unittest.TestCase):
